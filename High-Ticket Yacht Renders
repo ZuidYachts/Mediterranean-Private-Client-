@@ -1,0 +1,222 @@
+# PIPELINE: SketchUp → Blender for High-Ticket Yacht Renders (stills + short film)
+# Goal: Sell €3.5k–€6k packages to Med brokers/charters/refit yards (≈ R70k–R120k per project)
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 0) PROJECT CONFIG
+# ─────────────────────────────────────────────────────────────────────────────
+PROJECT = "yacht_alpha"
+CURRENCY = "EUR"
+PRICE_PACKS = {
+    "Brokerage_Premium": 3500,    # 12 stills + 30–45s
+    "Refit_Pitch":       6000,    # 10 stills + 60–90s + 2 variants
+    "3D_Viewer_Kit":     5000,    # Sketchfab/WebGL + 6 stills
+}
+UNITS = "meters"   # keep meters in both apps
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 1) FOLDER STRUCTURE (create once per job)
+# ─────────────────────────────────────────────────────────────────────────────
+FOLDERS = [
+    f"{PROJECT}/00_input/GA_refs/",
+    f"{PROJECT}/10_skp/",
+    f"{PROJECT}/20_xfer/",
+    f"{PROJECT}/30_blend/assets/materials/",
+    f"{PROJECT}/30_blend/assets/hdris/",
+    f"{PROJECT}/30_blend/assets/textures/",
+    f"{PROJECT}/40_renders/stills_4k/",
+    f"{PROJECT}/41_renders/video/",
+    f"{PROJECT}/90_delivery/",
+]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 2) SKETCHUP: MODELING CHECKLIST (fast, clean block-out)
+# ─────────────────────────────────────────────────────────────────────────────
+skp_checklist = [
+    "Model to real scale (meters).",
+    "Hull, superstructure, deck, glass, chrome, rubber, teak as separate Groups/Components.",
+    "Name Components clearly: HULL_, DECK_, GLASS_, TEAK_, CHROME_, RUBBER_.",
+    "Axes centered: Set origin near vessel’s midship waterline for easy Z-up import.",
+    "Tags/Layers: HULL, SUPERSTRUCTURE, DECK, INTERIOR, RIG, DETAILS, PROPS.",
+    "Materials: assign placeholders (white gelcoat, mid-gray chrome proxy, dark rubber).",
+    "Cleanup: Purge Unused; Fix Reversed Faces (front faces out).",
+    "Scale sanity: overall LOA matches spec (e.g., 24.00 m).",
+]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 3) SKETCHUP → EXPORT SETTINGS
+# ─────────────────────────────────────────────────────────────────────────────
+skp_export = {
+    "format": "FBX (preferred) or DAE/OBJ",
+    "FBX": {
+        "Units": UNITS,
+        "UpAxis": "Y (Blender auto-converts) or Z if available",
+        "Triangulate": False,          # keep quads if possible
+        "Preserve Component Hierarchy": True,
+        "Embed Media": False,          # textures handled in Blender
+    },
+    "OBJ/DAE": {
+        "Export Two-Sided Faces": False,
+        "Triangulate": False,
+        "Export Materials": True,
+    },
+    "FileOut": f"{PROJECT}/20_xfer/{PROJECT}_v01.fbx"
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 4) BLENDER: SCENE & IMPORT (Mac hotkeys in comments)
+# ─────────────────────────────────────────────────────────────────────────────
+blender_scene = [
+    "Edit → Preferences → System: set GPU (Metal/OptiX/CUDA).",
+    "Scene Units: Metric, Unit Scale = 1.0, Length = Meters.",
+    "File → Import → FBX → (Manual Orientation if needed).",
+    "After import: A to select all → Object > Apply > Scale/Rotation (Ctrl+A).",
+    "Outliner pass: parent logical parts to an EMPTY named YACHT_ROOT.",
+    "Set origin: Object > Set Origin > Origin to Geometry (for each main part).",
+    "Normals: enable Face Orientation; fix any red (flip).",
+]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 5) MATERIAL LIBRARY (assign fast, looks premium)
+# ─────────────────────────────────────────────────────────────────────────────
+materials = {
+    "GELCOAT":  {
+        "node": "Principled BSDF",
+        "BaseColor": (0.95, 0.95, 0.98),
+        "Subsurface": 0.0,
+        "Metallic": 0.0,
+        "Specular": 0.5,
+        "Roughness": 0.15,
+        "Clearcoat": 1.0,
+        "ClearcoatRoughness": 0.02
+    },
+    "CHROME": {
+        "node": "Principled BSDF",
+        "Metallic": 1.0, "Roughness": 0.05, "BaseColor": (0.8, 0.8, 0.8)
+    },
+    "RUBBER": {
+        "node": "Principled BSDF",
+        "BaseColor": (0.02, 0.02, 0.02), "Roughness": 0.4
+    },
+    "TEAK": {
+        "node": "Principled BSDF",
+        "BaseColorTexture": "teak_basecolor.jpg",
+        "NormalMap": "teak_normal.jpg",
+        "RoughnessTexture": "teak_roughness.jpg",
+        "UV": "Box/Triplanar or Unwrap deck planks along length"
+    },
+    "GLASS": {
+        "node": "Principled BSDF",
+        "Transmission": 1.0, "Roughness": 0.02, "IOR": 1.45, "Color": (0.7, 0.85, 0.95)
+    },
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 6) OCEAN: TWO OPTIONS (pick Simple for stills; Modifier for close-ups/video)
+# ─────────────────────────────────────────────────────────────────────────────
+ocean_simple = [
+    "Plane → scale 1000.",
+    "Shader: Principled BSDF → BaseColor deep blue; Metallic 0.0; Roughness 0.03; Transmission 0.0.",
+    "Normal detail: Mix Voronoi+Noise → Bump → Normal (small scale 2–5, subtle).",
+    "Screen Space Reflections (SSR) ON (Eevee) or rely on path tracing (Cycles).",
+]
+
+ocean_modifier = [
+    "Add → Mesh → Plane (huge).",
+    "Add Modifier: Ocean. Size 200–300; Resolution 8–12; Choppiness 1.0–1.5; Wind 20–30.",
+    "Repeat X/Y to cover horizon; use Geometry output (not Displace only) for true silhouette.",
+    "Material: dark albedo; high spec; low roughness; optional thin foam pass via wave height mask.",
+    "Subtle bob: Empty with Noise F-Curve; parent yacht to Empty; Z/Rx small amplitude.",
+]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 7) LIGHTING
+# ─────────────────────────────────────────────────────────────────────────────
+lighting = [
+    "World: HDRI (noon, golden hour, blue hour). Strength 0.8–1.2.",
+    "Sun: angle 2–6°, strength 2–5; rotate to rake across hull.",
+    "Rim Area Light: size 3–5m, power 500–1500W, slightly cool/neutral.",
+    "Practical emissives: nav lights (small Emission nodes), cabin glow for night shots.",
+]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 8) CAMERAS (hero angles + cinematic)
+# ─────────────────────────────────────────────────────────────────────────────
+cameras = [
+    "Lenses: 24mm wide hero; 35–50mm natural; 70–85mm detail.",
+    "DOF: Focus on helm/brand/leading edge; F-stop 2.8–5.6 (tasteful).",
+    "Framing: thirds/leading lines; horizon level; avoid tangents with deck line.",
+    "Mac shortcuts: Shift+` walk; Control+Option+0 snap camera to view.",
+]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 9) ANIMATION (30–90s cut)
+# ─────────────────────────────────────────────────────────────────────────────
+animation = [
+    "Yacht bob: Noise F-Curve on Empty (rot X ±0.25°, Z ±0.01 m slow).",
+    "Camera paths: Bezier curves for orbits and low sweeps; keyframe focal length if needed.",
+    "Wake (simple): alpha card/strip with scrolling foam texture parented behind hull.",
+    "Wake (advanced): Geo Nodes/Dynamic Paint displacement + spray particles (use for hero shots).",
+]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 10) RENDER SETTINGS
+# ─────────────────────────────────────────────────────────────────────────────
+render = {
+    "Cycles_finals": {
+        "Device": "GPU", "Samples": 256–512 stills / 64–128 video,
+        "Denoise": "OptiX/OpenImageDenoise", "MotionBlur": True (video),
+        "ColorManagement": {"View": "Filmic", "Look": "Medium/High Contrast"},
+        "Output": {"Stills": "PNG 16-bit or high-qual JPG", "Video": "FFmpeg H.264 High, CRF 12–18"},
+        "Resolution": "3840×2160 stills; 1920×1080/2160 video",
+    },
+    "Eevee_previews": {
+        "Bloom": True, "SSR": True, "AO": True, "SoftShadows": True,
+        "Volumetrics": False (usually), "Samples": 64–128,
+    }
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 11) NAMING & DELIVERY
+# ─────────────────────────────────────────────────────────────────────────────
+delivery = [
+    f"Renders → {PROJECT}/40_renders/stills_4k/YYMMDD_pack_shot_##.png",
+    f"Video → {PROJECT}/41_renders/video/{PROJECT}_cut_1080p.mp4 (and 4K if required)",
+    f"Thumbnails → {PROJECT}/41_renders/video/thumbs/",
+    f"Zip → {PROJECT}/90_delivery/{PROJECT}_media_YYMMDD.zip (stills + video + 3 web thumbs)",
+]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 12) TIMEBOX (so packs stay profitable)
+# ─────────────────────────────────────────────────────────────────────────────
+timebox_hours = {
+    "Brokerage_Premium": {"model_cleanup":6, "materials":6, "lighting":4, "cameras":3, "render":6, "post":5},  # ~30h
+    "Refit_Pitch":       {"variants":8, "materials":6, "lighting":4, "cameras":4, "video":10, "post":6},       # ~38h
+}
+# Effective rate guide at €3.5k–€6k: ≈ €90–€160/h equivalent if you hit these hours.
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 13) CHECKLISTS YOU RUN ON EVERY JOB
+# ─────────────────────────────────────────────────────────────────────────────
+qa_check = [
+    "Scale OK (meters), LOA matches spec.",
+    "Normals all outward; no flipped faces on hull/superstructure.",
+    "Glass IOR 1.45; roughness low; no black refraction.",
+    "Chrome metallic=1.0; roughness 0.03–0.07.",
+    "Ocean horizon straight; no geometry gap at camera height.",
+    "No fireflies: clamp indirect or add light portals/clean lights.",
+    "Stills composed with horizon and brand readable; add one aerial, one low-sweep, one detail.",
+    "Video: 30–90s, simple music, tasteful speed ramps, logo sting.",
+]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 14) NEXT ACTIONS (execute now)
+# ─────────────────────────────────────────────────────────────────────────────
+next_7_days = [
+    "Create the folder structure above.",
+    "Finish one clean SKP block-out; export FBX.",
+    "Build Blender material library (gelcoat/chrome/teak/glass/rubber).",
+    "Set up two lighting presets (noon, blue-hour) and save as .blendlibraries.",
+    "Render 8 hero stills + a 40s cut for your portfolio pack.",
+    "Design two 1-page PDFs (Brokerage Premium / Refit Pitch) with fixed scope & price.",
+]
+# Run these, then send me one SKP/FBX screenshot of your Outliner and one Blender viewport; I’ll debug and tune materials/lighting for you.
