@@ -1,0 +1,231 @@
+# HIGH-TICKET PLAN: Hit R1.2m in 12 months with Yacht Renders (SketchUp + Blender)
+# Audience: yacht brokers, charter companies, refit yards, designers (Mediterranean focus)
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 0) GOAL + CURRENCY (edit as needed)
+# ─────────────────────────────────────────────────────────────────────────────
+TARGET_ZAR   = 1_200_000
+MONTHS       = 12
+EUR_TO_ZAR   = 20.0     # edit if you prefer another working rate
+TARGET_EUR   = round(TARGET_ZAR / EUR_TO_ZAR)
+
+print({"annual_goal": {"ZAR": TARGET_ZAR, "EUR~": TARGET_EUR}})
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 1) HIGH-TICKET OFFERS (productized, fast to quote, easy to buy)
+# ─────────────────────────────────────────────────────────────────────────────
+offers = [
+  {
+    "name": "Brokerage Premium Listing Pack",
+    "deliverables": [
+      "12 hero stills (day/night + aerial)",
+      "interior set (saloon/cabin/galley)",
+      "30–45s cinematic video (1080p/4K)",
+      "3 detail close-ups (teak, chrome, helm)"
+    ],
+    "turnaround_weeks": 2,
+    "price_EUR": 3_500,   # ~R70k
+    "ideal_buyer": "Broker listing >€500k yachts; wants faster enquiries"
+  },
+  {
+    "name": "Refit/Concept Visualization Pitch",
+    "deliverables": [
+      "concept livery + 2 exterior variants",
+      "10 stills + 60–90s concept film",
+      "1 interior mood set (2–3 frames)",
+      "up to 2 feedback rounds"
+    ],
+    "turnaround_weeks": 3,
+    "price_EUR": 6_000,   # ~R120k
+    "ideal_buyer": "Refit yard/designer pitching owner upgrade"
+  },
+  {
+    "name": "Charter Launch Media Kit",
+    "deliverables": [
+      "8 destination-themed stills",
+      "45s social vertical edit",
+      "web banners + listing thumbnails",
+      "title cards + logo stings"
+    ],
+    "turnaround_weeks": 2,
+    "price_EUR": 4_500,   # ~R90k
+    "ideal_buyer": "Charter operator with new route/boat"
+  },
+  {
+    "name": "Interactive 3D Viewer + 6 Stills",
+    "deliverables": [
+      "WebGL/Sketchfab viewer (clean materials)",
+      "6 hero stills (match viewer)",
+      "simple hotspot labels"
+    ],
+    "turnaround_weeks": 2,
+    "price_EUR": 5_000,   # ~R100k
+    "ideal_buyer": "Broker wanting immersive listings"
+  }
+]
+# Add-ons (upsell): extra variant +€900; extra 6 stills +€1,200; extra 30s edit +€1,300
+
+# Convert to ZAR for quick quoting
+for o in offers:
+    o["price_ZAR~"] = int(o["price_EUR"] * EUR_TO_ZAR)
+print({"offers": offers})
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 2) REVENUE PATHWAYS TO R1.2m (choose one or mix)
+# ─────────────────────────────────────────────────────────────────────────────
+paths = {
+  "A_one_offer_focus": "12 × Refits at ~R120k → R1.44m (buffer for dry months)",
+  "B_mix_brokerage_refit": "6 × R120k + 4 × R90k + 4 × R70k → ~R1.42m",
+  "C_retainers_plus_projects": "3 retainers @R25k/mo (R900k/yr) + 3 × R100k projects → R1.2m"
+}
+print({"paths": paths})
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 3) OUTREACH MATH (Mediterranean brokers/yards)
+# Assumptions: reply_rate → call_rate → close_rate. Edit to your reality.
+# ─────────────────────────────────────────────────────────────────────────────
+contacts_per_week = 60         # warm + cold mix (email/LinkedIn/IG/WhatsApp)
+reply_rate        = 0.18
+call_rate         = 0.55        # of replies who book a call
+close_rate        = 0.30        # of calls that buy a package
+avg_deal_value    = 100_000     # R (≈ €5k) blended
+
+def deals_per_week(cpw, rr, cr, cl):
+    replies = cpw * rr
+    calls   = replies * cr
+    closes  = calls * cl
+    return closes
+
+dpw = deals_per_week(contacts_per_week, reply_rate, call_rate, close_rate)
+rev_per_week = dpw * avg_deal_value
+weeks_to_goal = TARGET_ZAR / rev_per_week if rev_per_week else float("inf")
+
+print({
+  "outreach_model": {
+    "contacts_per_week": contacts_per_week,
+    "estimated_deals_per_week": round(dpw, 2),
+    "rev_per_week_ZAR~": int(rev_per_week),
+    "weeks_to_R1_2m~": round(weeks_to_goal, 1)
+  }
+})
+# Example read: If ~0.6–0.8 deals/week close on average, you hit ~R100k/week → ≈12 weeks per R1.2m.
+# Realistically: feast/famine → aim for 1–2 deals/month at high ticket; retainers smooth the cashflow.
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 4) DELIVERY PIPELINE (so you’re fast and consistent at high ticket)
+# ─────────────────────────────────────────────────────────────────────────────
+pipeline = [
+  "Intake: collect GA drawings/refs; define 2–3 angles + 1 film outline; 50% deposit.",
+  "SKP phase: block-out hull/superstructure; set scale; export FBX/DAE/OBJ.",
+  "BLENDER LOOKDEV: material library (gelcoat, chrome, rubber, teak); ocean shader; HDRI daylight + dusk.",
+  "LAYOUT: camera rigs (hero, aerial, low-sweep); depth-of-field presets; composition guides.",
+  "LIGHT: daylight key; dusk rim; emissive nav lights; Filmic/ACES tonemap.",
+  "ANIM: 30–90s path; gentle ship bob; wake particles; camera ease in/out.",
+  "RENDER: EEVEE look-dev; Cycles finals for hero frames; denoise; batch naming.",
+  "POST: color grade (green/teal/blue seas); logo sting; captions; 9:16/16:9 cuts.",
+  "DELIVER: stills as 4K JPG/PNG; film in 4K and 1080 vertical; 20% final on sign-off."
+]
+print({"production_pipeline": pipeline})
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 5) PORTFOLIO SPRINT (14 days to high-ticket-ready assets)
+# ─────────────────────────────────────────────────────────────────────────────
+portfolio_14d = [
+  "Day 1–2: Build 1 hero yacht model (clean topology).",
+  "Day 3–4: Material library (gelcoat/teak/chrome/wet rubber).",
+  "Day 5–6: Ocean shader + 3 HDRIs (noon/golden/blue-hour).",
+  "Day 7–8: Shoot 8 hero stills (day/night/aerial/low), grade consistently.",
+  "Day 9–10: Cut 30–45s cinematic (music + logo sting).",
+  "Day 11–12: Package ‘Brokerage Premium’ and ‘Refit Pitch’ one-pagers (PDF).",
+  "Day 13–14: Website/Behance + IG reel + LinkedIn carousel + Sketchfab viewer."
+]
+print({"portfolio_sprint_14_days": portfolio_14d})
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 6) PRICING + PAYMENTS (protect your margin)
+# ─────────────────────────────────────────────────────────────────────────────
+pricing_rules = [
+  "Quote fixed-scope packages; anything outside = change order.",
+  "50% deposit to book; 30% after first preview; 20% on delivery.",
+  "Include 2 feedback rounds; extra rounds billed (e.g., €300 each).",
+  "Rush fee +40%; weekend fee +30%. Source-file license sold separately.",
+  "Usage: marketing/listings only (non-engineering)."
+]
+print({"pricing_rules": pricing_rules})
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 7) LEADS: WHO TO CONTACT (Mediterranean list to mine weekly)
+# ─────────────────────────────────────────────────────────────────────────────
+lead_targets = [
+  "Brokers: Antibes/Cannes/Nice, Palma de Mallorca, Barcelona, Ibiza, Viareggio, La Spezia, Genoa, Monaco, Athens, Bodrum, Göcek, Marmaris.",
+  "Charter operators: Greece/Turkey/Croatia island routes; Balearics; Côte d’Azur.",
+  "Refit yards/builders: Viareggio, La Spezia, Livorno, Tuzla, Antalya Free Zone, Palma.",
+  "Design studios: exterior/interior yacht designers in IT/FR/ES/GR/TR."
+]
+print({"lead_targets": lead_targets})
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 8) OUTREACH ASSETS (copy/paste and personalize)
+# ─────────────────────────────────────────────────────────────────────────────
+cold_email = """Subject: New hero renders that lift CTR on your yacht listings
+
+Hi {name},
+
+I help Mediterranean brokers and refit teams sell faster with cinematic yacht visuals.
+Here’s a 40s reel + 8 hero frames (link). Typical uplift: more enquiries in week one.
+
+Two fixed options:
+• Brokerage Premium Listing Pack – 12 hero stills + 45s film – €3,500 – 2 weeks
+• Refit Concept Pitch – 10 stills + 60–90s film + 2 variants – €6,000 – 3 weeks
+
+If you share GA drawings or a spec, I’ll send 2 free angle proposals.
+Can we book a 15-minute call this week?
+
+– {you}, {site/IG}
+"""
+whatsapp_dm = """Hey {name}, I do high-end yacht visuals for brokers/refits in {city}. 
+Short reel (link) + 8 stills (link). Two fixed packs: €3.5k and €6k. 
+If you have a current listing/pitch, I can propose 2 camera angles today."""
+print({"outreach": {"email": cold_email, "whatsapp": whatsapp_dm}})
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 9) YOUR WEEKLY EXECUTION LOOP (keeps pipeline full)
+# ─────────────────────────────────────────────────────────────────────────────
+weekly_loop = [
+  "Prospect 60 contacts (Mon/Tue).",
+  "Follow-ups 30 past leads (Wed).",
+  "Calls/demos (Thu).",
+  "Deliver previews + collect testimonials (Fri).",
+  "Polish portfolio + cut 1 new reel (Sat).",
+  "Plan next 60 contacts; template updates (Sun)."
+]
+print({"weekly_execution": weekly_loop})
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 10) MATH CHECK: how many deals to R1.2m?
+# ─────────────────────────────────────────────────────────────────────────────
+def deals_required(target, avg_ticket):
+    return target / avg_ticket
+
+print({
+  "deals_needed_at_R120k": round(deals_required(TARGET_ZAR, 120_000), 1),  # ≈ 10
+  "deals_needed_at_R90k":  round(deals_required(TARGET_ZAR, 90_000), 1),   # ≈ 13.3
+  "deals_needed_at_R70k":  round(deals_required(TARGET_ZAR, 70_000), 1)    # ≈ 17.1
+})
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 11) NEXT 7 DAYS (DO IMMEDIATELY)
+# ─────────────────────────────────────────────────────────────────────────────
+next_7_days = [
+  "Finish 1 hero model + 8 stills + 40s reel (portfolio).",
+  "Export 1 interactive viewer (Sketchfab private link).",
+  "Design 2 one-page PDFs with pricing (EN + your local language).",
+  "Message 120 brokers/charter ops over 7 days (IG/LI/email/WA).",
+  "Book 6–8 calls; aim to close 2 high-ticket packs."
+]
+print({"next_7_days": next_7_days})
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 12) IF YOU WANT MY HELP CUSTOMIZING
+# ─────────────────────────────────────────────────────────────────────────────
+print("Reply with: your preferred offer combo, your current reels/frames (or none), and your weekly hour budget. I’ll tune prices/angles/outreach copy for you.")
