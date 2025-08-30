@@ -1,0 +1,98 @@
+import bpy
+
+# ---------- SETTINGS (tweak these) ----------
+CALM_SIZE = 5.0          # wavelength (smaller = tighter ripples)
+CALM_WAVE_HEIGHT = 0.25  # wave height
+CALM_CHOPPINESS = 0.8    # sharpness of crests
+CALM_DEPTH = 20.0        # shallower water = calmer surface
+START_FRAME = 1
+END_FRAME = 250
+TIME_START = 0.0
+TIME_END = 10.0
+PLANE_NAME = "Ocean_Plane"
+OCEAN_NAME = "Ocean"
+MAT_NAME = "Water_Mat"
+# -------------------------------------------
+
+# Get or create a large plane
+obj = bpy.data.objects.get(PLANE_NAME)
+if obj is None:
+    bpy.ops.mesh.primitive_plane_add(size=2, enter_editmode=False, location=(0,0,0))
+    obj = bpy.context.active_object
+    obj.name = PLANE_NAME
+    # Scale it up so it fills the shot
+    obj.scale = (50, 50, 1)
+
+# Ensure it's the active object
+bpy.context.view_layer.objects.active = obj
+obj.select_set(True)
+
+# Get or create the Ocean modifier
+mod = obj.modifiers.get(OCEAN_NAME)
+if mod is None:
+    mod = obj.modifiers.new(name=OCEAN_NAME, type='OCEAN')
+
+# Base ocean setup (calm water)
+mod.geometry_mode = 'GENERATE'      # auto-generated mesh
+mod.resolution = 16                 # viewport detail
+mod.render_resolution = 16          # render detail
+mod.size = CALM_SIZE                # wavelength controller
+mod.spatial_size = 50.0             # tile size (leave as-is)
+mod.depth = CALM_DEPTH
+mod.wave_scale = CALM_WAVE_HEIGHT   # wave height
+mod.choppiness = CALM_CHOPPINESS
+mod.time = TIME_START
+
+# --- Clear stray keyframes on everything except time ---
+for path in ["size", "spatial_size", "depth", "wave_scale", "choppiness", "wind_velocity",
+             "alignment", "direction", "damping", "smallest_wave"]:
+    try:
+        mod.keyframe_delete(data_path=path)
+    except:
+        pass
+
+# Animate TIME so the surface moves but the shape stays constant
+mod.keyframe_insert(data_path="time", frame=START_FRAME)
+mod.time = TIME_END
+mod.keyframe_insert(data_path="time", frame=END_FRAME)
+mod.time = TIME_START  # reset UI display to frame 1 value
+
+# ---------- Simple water material (no pink) ----------
+mat = bpy.data.materials.get(MAT_NAME)
+if mat is None:
+    mat = bpy.data.materials.new(MAT_NAME)
+mat.use_nodes = True
+
+# Build nodes
+nodes = mat.node_tree.nodes
+links = mat.node_tree.links
+nodes.clear()
+
+out = nodes.new("ShaderNodeOutputMaterial")
+out.location = (400, 0)
+
+bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+bsdf.location = (150, 0)
+# Water look
+bsdf.inputs["Base Color"].default_value = (0.04, 0.12, 0.2, 1)  # deep blue
+bsdf.inputs["Transmission"].default_value = 1.0
+bsdf.inputs["IOR"].default_value = 1.333
+bsdf.inputs["Roughness"].default_value = 0.07
+
+# Tiny ripples normal (optional but nice)
+noise = nodes.new("ShaderNodeTexNoise")
+noise.location = (-500, -50)
+noise.inputs["Scale"].default_value = 200.0
+noise.inputs["Detail"].default_value = 2.0
+noise.inputs["Roughness"].default_value = 0.5
+
+bump = nodes.new("ShaderNodeBump")
+bump.location = (-150, -50)
+bump.inputs["Strength"].default_value = 0.05
+
+links.new(noise.outputs["Fac"], bump.inputs["Height"])
+links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+# Assign material to plane
+if ob
